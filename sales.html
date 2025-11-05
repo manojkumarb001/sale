@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Cash & Card Sales Calculator</title>
+  <style>
+    :root {
+      --bg: #eef3f8;
+      --card: #ffffff;
+      --accent: #0078ff;
+      --accent-dark: #0059cc;
+      --muted: #666;
+      --table-border: #e3e7eb;
+      --success: #1fa863;
+      --danger: #f05a5a;
+      font-family: 'Poppins', Segoe UI, Roboto, sans-serif;
+    }
+    body {
+      margin: 0;
+      padding: 28px;
+      background: linear-gradient(135deg, #e8f0ff, #f7faff);
+      color: #1a1a1a;
+    }
+
+    .wrap {
+      max-width: 1150px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+      padding: 22px;
+      border: 1px solid var(--table-border);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    h2, h3 {
+      margin: 0 0 14px 0;
+      font-size: 18px;
+      color: var(--accent-dark);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 6px;
+    }
+    th, td {
+      padding: 8px 10px;
+      text-align: left;
+      border-bottom: 1px solid #eee;
+      font-size: 14px;
+    }
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      background: #f9fbfd;
+    }
+
+    input[type="number"] {
+      width: 80px;
+      padding: 6px;
+      font-size: 14px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      text-align: right;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    input[type="number"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 4px rgba(0, 120, 255, 0.3);
+      outline: none;
+    }
+
+    .right { text-align: right; }
+
+    .summary {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #f5f9ff;
+      border: 1px solid #e3eaf6;
+      transition: background 0.3s ease;
+    }
+    .line:hover { background: #eaf3ff; }
+
+    .muted { color: var(--muted); font-size: 13px; }
+    .big { font-weight: 700; font-size: 18px; }
+
+    .btn {
+      background: var(--accent);
+      color: white;
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: 0;
+      cursor: pointer;
+      font-weight: 500;
+      letter-spacing: 0.3px;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+    .btn:hover { background: var(--accent-dark); transform: translateY(-2px); }
+
+    .small {
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      background: #e8f1ff;
+      color: var(--accent-dark);
+      border: 1px solid var(--accent);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .small:hover { background: var(--accent-dark); color: white; }
+
+    .flex { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+    .fullwidth {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-top: 18px;
+      background: linear-gradient(135deg, #f8fbff, #eef3ff);
+      border-left: 4px solid var(--accent);
+      padding: 12px;
+    }
+
+    footer {
+      margin-top: 24px;
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    @media (max-width: 880px) {
+      .wrap { grid-template-columns: 1fr; }
+      input[type="number"] { width: 70px; }
+      .fullwidth { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Cash Box -->
+    <div class="card">
+      <h2>Cash Box Amount (Fixed ₹5000)</h2>
+      <p class="muted">Start with a fixed cash box of ₹5000. Enter counts to track denominations.</p>
+      <table id="cashBoxTable">
+        <thead><tr><th>Cash (₹)</th><th>Count</th><th class="right">Total (₹)</th></tr></thead>
+        <tbody>
+          <tr><td>500</td><td><input type="number" min="0" step="1" class="count" data-value="500" value="0"></td><td class="right totalCell">0</td></tr>
+          <tr><td>200</td><td><input type="number" min="0" step="1" class="count" data-value="200" value="0"></td><td class="right totalCell">0</td></tr>
+          <tr><td>100</td><td><input type="number" min="0" step="1" class="count" data-value="100" value="0"></td><td class="right totalCell">0</td></tr>
+          <tr><td>50</td><td><input type="number" min="0" step="1" class="count" data-value="50" value="0"></td><td class="right totalCell">0</td></tr>
+          <tr><td>20</td><td><input type="number" min="0" step="1" class="count" data-value="20" value="0"></td><td class="right totalCell">0</td></tr>
+          <tr><td>10</td><td><input type="number" min="0" step="1" class="count" data-value="10" value="0"></td><td class="right totalCell">0</td></tr>
+          <tr><td>5</td><td><input type="number" min="0" step="1" class="count" data-value="5" value="0"></td><td class="right totalCell">0</td></tr>
+          <tr><td>2</td><td><input type="number" min="0" step="1" class="count" data-value="2" value="0"></td><td class="right totalCell">0</td></tr>
+          <tr><td>1</td><td><input type="number" min="0" step="1" class="count" data-value="1" value="0"></td><td class="right totalCell">0</td></tr>
+        </tbody>
+        <tfoot>
+          <tr><th colspan="2">Cash Box Total</th><th class="right" id="cashBoxTotal">0</th></tr>
+        </tfoot>
+      </table>
+      <div class="summary">
+        <div class="line"><div class="muted">Remaining (₹5000 - Total)</div><div id="remaining" class="big right">5000</div></div>
+      </div>
+    </div>
+
+    <!-- Denomination + Card -->
+    <div class="card">
+      <h2>Cash Denomination & Card</h2>
+      <table id="denomTable">
+        <thead><tr><th>Cash (₹)</th><th>Count</th><th class="right">Total (₹)</th></tr></thead>
+        <tbody>
+          <tr><td><input type="number" class="denomValue" value="500"></td><td><input type="number" class="denomCount" value="0"></td><td class="right denomTotal">0</td></tr>
+          <tr><td><input type="number" class="denomValue" value="200"></td><td><input type="number" class="denomCount" value="0"></td><td class="right denomTotal">0</td></tr>
+          <tr><td><input type="number" class="denomValue" value="100"></td><td><input type="number" class="denomCount" value="0"></td><td class="right denomTotal">0</td></tr>
+          <tr><td><input type="number" class="denomValue" value="50"></td><td><input type="number" class="denomCount" value="0"></td><td class="right denomTotal">0</td></tr>
+          <tr><td><input type="number" class="denomValue" value="20"></td><td><input type="number" class="denomCount" value="0"></td><td class="right denomTotal">0</td></tr>
+          <tr><td><input type="number" class="denomValue" value="10"></td><td><input type="number" class="denomCount" value="0"></td><td class="right denomTotal">0</td></tr>
+          <tr><td><input type="number" class="denomValue" value="5"></td><td><input type="number" class="denomCount" value="0"></td><td class="right denomTotal">0</td></tr>
+          <tr><td><input type="number" class="denomValue" value="2"></td><td><input type="number" class="denomCount" value="0"></td><td class="right denomTotal">0</td></tr>
+          <tr><td><input type="number" class="denomValue" value="1"></td><td><input type="number" class="denomCount" value="0"></td><td class="right denomTotal">0</td></tr>
+        </tbody>
+        <tfoot><tr><th colspan="2">Cash Total</th><th class="right" id="cashDenomTotal">0</th></tr></tfoot>
+      </table>
+
+      <h3>Card Receipts</h3>
+      <div class="flex">
+        <label class="muted">Day Machine (₹)</label>
+        <input type="number" id="dayCard" value="25000">
+        <label class="muted">Night Machine (₹)</label>
+        <input type="number" id="nightCard" value="25000">
+      </div>
+
+      <div class="summary">
+        <div class="line"><div class="muted">Card Total</div><div id="cardTotal" class="big right">50000</div></div>
+        <div class="line"><div class="muted">Total Sales (Card + Cash)</div><div id="totalSales" class="big right">0</div></div>
+        <div class="line"><div class="muted">(Card + Cash) - Expected Sales</div><div id="difference" class="big right">—</div></div>
+      </div>
+
+      <div class="flex" style="margin-top:10px;">
+        <button class="btn" id="calcBtn">Recalculate</button>
+        <button class="small" id="clearDenom">Clear Denominations</button>
+      </div>
+    </div>
+
+    <div class="card fullwidth">
+      <div>
+        <strong>Instructions</strong>
+        <p class="muted">Enter counts for denominations. Cash box fixed at ₹5000 — remaining updates automatically. Fill card values to calculate total sales.</p>
+      </div>
+      <div style="min-width:220px; text-align:right;">
+        <label class="muted">Expected Total Sales</label>
+        <input id="expectedTotal" type="number" placeholder="e.g. 70000" style="width:140px; padding:6px; border-radius:6px; border:1px solid #ccc;">
+      </div>
+    </div>
+  </div>
+
+  <footer>💰 Smart Cash & Card Sales Tracker — real-time calculations with style.</footer>
+
+  <script>
+    const FIXED_AMOUNT = 5000;
+    const cashBoxCounts = document.querySelectorAll('#cashBoxTable .count');
+    const cashBoxTotalEl = document.getElementById('cashBoxTotal');
+    const remainingEl = document.getElementById('remaining');
+    const denomRows = document.querySelectorAll('#denomTable tbody tr');
+    const cashDenomTotalEl = document.getElementById('cashDenomTotal');
+    const dayCard = document.getElementById('dayCard');
+    const nightCard = document.getElementById('nightCard');
+    const cardTotalEl = document.getElementById('cardTotal');
+    const totalSalesEl = document.getElementById('totalSales');
+    const differenceEl = document.getElementById('difference');
+    const expectedTotal = document.getElementById('expectedTotal');
+
+    function fmt(n){ return new Intl.NumberFormat('en-IN').format(n || 0); }
+
+    function updateCashBoxTotals() {
+      let sum = 0;
+      cashBoxCounts.forEach(inp => {
+        const val = +inp.dataset.value, cnt = +inp.value;
+        const total = val * cnt;
+        inp.closest('tr').querySelector('.totalCell').textContent = fmt(total);
+        sum += total;
+      });
+      cashBoxTotalEl.textContent = fmt(sum);
+      const remaining = FIXED_AMOUNT - sum;
+      remainingEl.textContent = fmt(remaining);
+      remainingEl.style.color = remaining < 0 ? 'var(--danger)' : 'var(--success)';
+    }
+
+    function updateDenomTotals() {
+      let sum = 0;
+      denomRows.forEach(r => {
+        const v = +r.querySelector('.denomValue').value || 0;
+        const c = +r.querySelector('.denomCount').value || 0;
+        const total = v * c;
+        r.querySelector('.denomTotal').textContent = fmt(total);
+        sum += total;
+      });
+      cashDenomTotalEl.textContent = fmt(sum);
+      updateCardTotals();
+    }
+
+    function updateCardTotals() {
+      const day = +dayCard.value || 0, night = +nightCard.value || 0;
+      const cash = Number(cashDenomTotalEl.textContent.replace(/,/g,'')) || 0;
+      const cardSum = day + night;
+      const total = cash + cardSum;
+      cardTotalEl.textContent = fmt(cardSum);
+      totalSalesEl.textContent = fmt(total);
+
+      const exp = +expectedTotal.value || 0;
+      if (exp) {
+        const diff = total - exp;
+        differenceEl.textContent = fmt(diff);
+        differenceEl.style.color = diff === 0 ? 'var(--success)' : (diff < 0 ? 'var(--danger)' : '#e9b10a');
+      } else {
+        differenceEl.textContent = '—';
+        differenceEl.style.color = 'inherit';
+      }
+    }
+
+    cashBoxCounts.forEach(i => i.addEventListener('input', updateCashBoxTotals));
+    denomRows.forEach(r => r.querySelectorAll('input').forEach(inp => inp.addEventListener('input', updateDenomTotals)));
+    [dayCard, nightCard, expectedTotal].forEach(i => i.addEventListener('input', updateCardTotals));
+    document.getElementById('calcBtn').addEventListener('click', () => { updateDenomTotals(); updateCardTotals(); });
+    document.getElementById('clearDenom').addEventListener('click', () => {
+      denomRows.forEach(r => { r.querySelector('.denomCount').value = 0; r.querySelector('.denomTotal').textContent = '0'; });
+      updateDenomTotals();
+    });
+
+    updateCashBoxTotals();
+    updateDenomTotals();
+    updateCardTotals();
+  </script>
+</body>
+</html>
